@@ -17,6 +17,8 @@
 
 ## 3. 验收与 CI
 
+按 [v2 测试与审核清单](docs/review-checklist.md) 选择验证层级；投稿步骤见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
 - 先跑与改动直接相关的测试。插件行为变更须用 `createTestHost()` 覆盖正常输入、边界、坏入参与停用；涉及权限、窗口、持久化时，加测拒绝授权、关闭重开、失败恢复和已有数据升级。涉及安装或宿主交互时，用目标 Firefly 实机核对市场安装、默认停用、启用、主要功能与停用；没跑实机就如实写明。
 - 修复缺陷时补能复现原问题的回归测试。测试应可单独运行、重复运行，不依赖顺序、真实网络、个人凭据或机器绝对路径；用固定输入和临时目录隔离状态。失败信息要能看出预期和实际行为。
 - 涉及插件或产物时依次运行：`npm ci`、`npm test`、`npm run build`、`npm run build:repository-catalog`、`npm run check`。检查 Windows / Linux 的 PR CI。纯文档变更检查相对链接和 `git diff --check`，不改包、目录或插件版本。
