@@ -1,14 +1,22 @@
-## 插件 / Plugin
+## 改动 / Changes
 
-- ID 与版本 / id and version:
-- 新插件还是新版本 / new plugin or new version:
-- 做什么 / what it does:
+- 用途与范围 / Purpose and scope:
+- 插件 ID、旧版 → 新版、目标宿主（如适用） / Plugin ID, old → new version, target host (if applicable):
+- 权限、兼容性或数据影响 / Permission, compatibility, or data impact:
+
+## 验证 / Verification
+
+- 已运行的命令与结果 / Commands and results:
+- Firefly 实机验证（版本与结果，或未跑原因） / Firefly smoke test (version and result, or why not run):
+- 未验证项 / Unverified items:
 
 ## 自查 / Checklist
 
-- [ ] `manifest.json` 中 `defaultEnabled` 为 `false`，版本号符合 SemVer / disabled by default, valid SemVer
-- [ ] 默认离线：不联网、不读写文件、不执行命令；如需要，已在 README 和 `catalog.json` 中说明理由 / offline by default, or the need is declared and justified
-- [ ] 没有混淆或压缩过的代码，没有下载并执行的远程代码 / no obfuscated or minified code, no remote code
-- [ ] 带 `LICENSE`，第三方来源已在 LICENSE 和 README 中注明 / license included, third-party sources credited
-- [ ] 已发布版本的文件没有改动；任何改动都提升了版本号 / published versions untouched, changes bump the version
-- [ ] 已运行 `npm test` 和 `npm run build`，并提交了更新后的 `registry.json` / tests pass, registry regenerated
+按改动勾选；不适用项请注明。/ Check applicable items and explain omissions.
+
+- [ ] 目标是 `marketplace-v2`；插件投稿只涉及一个插件 / correct base; one plugin per plugin PR
+- [ ] 使用 `firefly.plugin.json`，风险、运行模式及权限与实际一致；宿主默认停用，无 `defaultEnabled` 字段 / correct manifest; honest risks, modes and permissions; disabled by the host
+- [ ] 测试覆盖行为变化及相关边界；用途、权限和第三方许可已说明 / coverage for changed behavior and relevant boundaries; purpose, permissions and licenses documented
+- [ ] 产物变更已跑 `npm run build:repository-catalog` 和 `npm run check`；新增包与目录一起提交，未覆盖已发布版本 / generated catalog and new packages committed; published bytes unchanged
+
+完整项目见 [v2 测试与审核清单](../docs/review-checklist.md)。/ See the v2 review and testing checklist in the target branch.
