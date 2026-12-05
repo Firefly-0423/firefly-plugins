@@ -2,14 +2,14 @@
 
 # Firefly 插件市场
 
-这是 [Firefly](https://github.com/Firefly-0423/Firefly-Agent) 的官方插件市场（面向 Firefly 1.2.0 / Plugin SDK 1.2.0）：插件源码、应用读取的目录 `registry.json`，以及校验、打包和发布插件的工具。
+这是 [Firefly](https://github.com/Firefly-0423/Firefly-Agent) 的官方插件市场（面向 Firefly 1.2.0 / Plugin SDK 1.2.0）：插件源码、应用读取的 v2 市场目录，以及校验和打包工具。
 
 ## 应用如何使用这里
 
 | 内容 | 地址 |
 | --- | --- |
-| 目录 | `https://raw.githubusercontent.com/Firefly-0423/firefly-plugins/main/registry.json` |
-| 插件包 | 本仓库的 GitHub Release，`<id>-<version>/<id>-<version>.ffplugin` |
+| 目录 | `https://raw.githubusercontent.com/Firefly-0423/firefly-plugins/marketplace-v2/marketplace/registry.json` |
+| 插件包 | [marketplace/packages/](marketplace/packages/)，`<id>-<version>.ffplugin` |
 
 Firefly 1.2.0 在设置的插件页打开市场时读取 `apiVersion: 2` 目录，从对应的仓库目录下载 `.ffplugin` 包，并核对目录记录的 SHA-256。安装后的插件默认**停用**，需要用户明确启用（启用即信任该插件进程的代码）。
 
