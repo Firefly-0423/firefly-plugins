@@ -1,7 +1,6 @@
 # Third-Party Notices
 
-This file records third-party material that Firefly plugins in this repository are derived from.
-Each plugin directory under `plugins/<id>/` also keeps its own `LICENSE`, which retains the upstream notice.
+This file preserves third-party attribution for the earlier plugin catalog at commit `22eb3459a37efe10154cd78ceb1e7ca950923bf3`. Newly contributed plugins keep the appropriate upstream notice in their own `LICENSE` and identify the source in the contribution.
 
 ## deepseek-harness
 
