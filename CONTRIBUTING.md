@@ -1,6 +1,6 @@
 # 投稿与审核 / Contributing
 
-本文只适用于 `marketplace-v2`。旧 `main` 与 GitHub Release 发布线不在本分支范围。仓库级开发纪律见 [AGENTS.md](AGENTS.md)。
+本文只适用于 `marketplace-v2`。旧 `main` 与 GitHub Release 发布线不在本分支范围。仓库级开发纪律见 [AGENTS.md](AGENTS.md)，测试与审核门槛见 [v2 测试与审核清单](docs/review-checklist.md)。
 
 ## 1. 先做接入设计
 
