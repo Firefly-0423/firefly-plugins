@@ -1,22 +1,18 @@
-## 改动 / Changes
+## 目的 / Purpose
 
-- 用途与范围 / Purpose and scope:
-- 插件 ID、旧版 → 新版、目标宿主（如适用） / Plugin ID, old → new version, target host (if applicable):
-- 权限、兼容性或数据影响 / Permission, compatibility, or data impact:
-
-## 验证 / Verification
-
-- 已运行的命令与结果 / Commands and results:
-- Firefly 实机验证（版本与结果，或未跑原因） / Firefly smoke test (version and result, or why not run):
-- 未验证项 / Unverified items:
+- 插件 ID、版本（文档可填不适用） / Plugin ID and version (N/A for docs):
+- 目标宿主、SDK、用户入口 / Target host, SDK, and user entry:
+- 新能力、已有替代、非目标 / New capability, existing alternatives, and non-goals:
+- 权限与数据范围、来源及许可 / Permissions, data boundaries, upstream provenance and license:
 
 ## 自查 / Checklist
 
-按改动勾选；不适用项请注明。/ Check applicable items and explain omissions.
+- [ ] 目标为 `marketplace-v2`；清单、入口、权限和工具注册一致 / correct target and matching manifest, entry point, permissions and tools
+- [ ] 已跑关联测试、构建、目录与包校验，或注明不适用 / relevant tests, build, catalog and packages verified or marked N/A
+- [ ] 包内变更已升版本，不覆盖既有包字节 / package changes bump the version; existing bytes unchanged
+- [ ] 记录真实宿主安装、授权、启用、停用和未验证项 / real-host results and unverified steps recorded
 
-- [ ] 目标是 `marketplace-v2`；插件投稿只涉及一个插件 / correct base; one plugin per plugin PR
-- [ ] 使用 `firefly.plugin.json`，风险、运行模式及权限与实际一致；宿主默认停用，无 `defaultEnabled` 字段 / correct manifest; honest risks, modes and permissions; disabled by the host
-- [ ] 测试覆盖行为变化及相关边界；用途、权限和第三方许可已说明 / coverage for changed behavior and relevant boundaries; purpose, permissions and licenses documented
-- [ ] 产物变更已跑 `npm run build:repository-catalog` 和 `npm run check`；新增包与目录一起提交，未覆盖已发布版本 / generated catalog and new packages committed; published bytes unchanged
+## 验证与回滚 / Evidence and rollback
 
-完整项目见 [v2 测试与审核清单](../docs/review-checklist.md)。/ See the v2 review and testing checklist in the target branch.
+- 命令、结果、未验证项 / Commands, results, and unverified steps:
+- 安装兼容性、数据影响及回滚 / Install compatibility, data impact and rollback:

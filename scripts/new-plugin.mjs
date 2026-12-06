@@ -8,6 +8,7 @@ export async function newPlugin(id, { root = REPO_ROOT } = {}) {
   const { schemaVersion, sdkVersion } = await readContract(root);
   const license = await readFile(path.join(root, "LICENSE"), "utf8");
   const parent = path.join(root, "plugins");
+  await mkdir(parent, { recursive: true });
   const info = await lstat(parent);
   if (!info.isDirectory() || info.isSymbolicLink()) throw new Error("plugins must be a real directory");
   const dir = path.join(parent, id);

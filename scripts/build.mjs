@@ -10,16 +10,9 @@ const JSZip = require("jszip");
 
 export const REPO_ROOT = fileURLToPath(new URL("../", import.meta.url));
 export const REPOSITORY = "Firefly-0423/firefly-plugins";
-export const REGISTRY_URL = `https://raw.githubusercontent.com/${REPOSITORY}/main/registry.json`;
-export const RELEASE_PREFIX = `https://github.com/${REPOSITORY}/releases/download/`;
-export const CATALOG_PLUGIN_IDS = [
-  "dev.firefly.text-stats",
-  "dev.firefly.json-tools",
-  "dev.firefly.timezone-tools",
-  "dev.firefly.code-language",
-  "dev.firefly.text-trim",
-];
-export const EXCLUDED_CATALOG_IDS = new Set(["dev.firefly.drawai"]);
+export const MARKETPLACE_BASE = `https://raw.githubusercontent.com/${REPOSITORY}/marketplace-v2/marketplace/`;
+export const REGISTRY_URL = `${MARKETPLACE_BASE}registry.json`;
+export const PACKAGE_PREFIX = `${MARKETPLACE_BASE}packages/`;
 export const PACKAGE_BASE_FILES = ["LICENSE", "README.md", "firefly.plugin.json"];
 export const ID_PATTERN = /^[a-z0-9]+(\.[a-z0-9-]+){2,}$/;
 export const LEGACY_MANIFEST_KEYS = [
@@ -231,17 +224,22 @@ export function validatePluginDirectory(directory) {
   }
 }
 
+export async function lstatIfPresent(file) {
+  try { return await lstat(file); }
+  catch (error) { if (error.code !== "ENOENT") throw error; }
+  return undefined;
+}
+
 /** Validate and rebuild entirely in memory. Does not load or execute plugin entries. */
-export async function prepareMarketplace({ root = REPO_ROOT, includeExcluded = false } = {}) {
+export async function prepareMarketplace({ root = REPO_ROOT } = {}) {
   const pluginsDir = path.join(root, "plugins");
-  const info = await lstat(pluginsDir);
-  if (!info.isDirectory() || info.isSymbolicLink()) throw new Error("plugins must be a real directory");
-  const directories = await readdir(pluginsDir, { withFileTypes: true });
+  // Git does not track empty directories. A fresh, empty marketplace therefore
+  // has no plugins/ path; still reject actual files and links at that location.
+  const info = await lstatIfPresent(pluginsDir);
+  if (info && (!info.isDirectory() || info.isSymbolicLink())) throw new Error("plugins must be a real directory");
+  const directories = info ? await readdir(pluginsDir, { withFileTypes: true }) : [];
   for (const directory of directories) validatePluginDirectory(directory);
-  const ids = directories.map((dir) => dir.name);
-  const activeIds = includeExcluded ? ids : ids.filter((id) => !EXCLUDED_CATALOG_IDS.has(id));
-  if (!activeIds.length) throw new Error("No plugins found");
-  const orderedIds = [...CATALOG_PLUGIN_IDS.filter((id) => activeIds.includes(id)), ...activeIds.filter((id) => !CATALOG_PLUGIN_IDS.includes(id)).sort()];
+  const orderedIds = directories.map((dir) => dir.name).sort();
   const contract = await readContract(root);
   const schema = JSON.parse(await regularFile(path.join(root, "schema/manifest.schema.json")));
   const validate = new Ajv({ strict: false }).compile(schema);
@@ -266,7 +264,7 @@ export async function prepareMarketplace({ root = REPO_ROOT, includeExcluded = f
       permissions: manifest.permissions ?? [],
       tools: manifest.tools ?? [],
       capabilities,
-      package: `${RELEASE_PREFIX}${encodeURIComponent(tag)}/${encodeURIComponent(zipName)}`,
+      package: `${PACKAGE_PREFIX}${encodeURIComponent(zipName)}`,
       sha256: hash,
     };
     plugins.push({ id, version: manifest.version, tag, zipName, zipBytes, sha256: hash, entry });

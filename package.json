@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Firefly plugin marketplace sources, reproducible packages, and release tooling",
+  "description": "Firefly plugin contribution standards, scaffolding and reproducible v2 marketplace tooling",
   "license": "MIT",
   "engines": {
     "node": ">=24"
@@ -15,16 +15,10 @@
     "build:repository-catalog": "node scripts/build-repository-catalog.mjs",
     "check:vendor": "node scripts/verify-vendor-sdk.mjs",
     "test": "node --test",
-    "release": "node scripts/release.mjs",
     "new-plugin": "node scripts/new-plugin.mjs"
   },
   "dependencies": {
     "ajv": "8.20.0",
     "jszip": "3.10.1"
-  },
-  "devDependencies": {
-    "acorn": "8.15.0",
-    "saxes": "6.0.0",
-    "xmlchars": "2.2.0"
   }
 }

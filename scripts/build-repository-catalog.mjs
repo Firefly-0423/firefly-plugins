@@ -1,10 +1,9 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { prepareMarketplace, REPO_ROOT, REPOSITORY } from "./build.mjs";
+import { lstatIfPresent, prepareMarketplace, REPO_ROOT } from "./build.mjs";
 
 const root = path.join(REPO_ROOT, "marketplace");
 const packages = path.join(root, "packages");
-const base = `https://raw.githubusercontent.com/${REPOSITORY}/marketplace-v2/marketplace/`;
 const args = process.argv.slice(2);
 if (args.length && (args.length !== 1 || args[0] !== "--check")) {
   throw new Error("Usage: node scripts/build-repository-catalog.mjs [--check]");
@@ -13,8 +12,13 @@ const check = args.length === 1;
 const built = await prepareMarketplace();
 const names = new Set(built.plugins.map(plugin => plugin.zipName));
 
-if (!check) await mkdir(packages, { recursive: true });
-const existing = await readdir(packages, { withFileTypes: true });
+if (!check) await mkdir(root, { recursive: true });
+const marketInfo = await lstatIfPresent(root);
+if (marketInfo && (!marketInfo.isDirectory() || marketInfo.isSymbolicLink())) throw new Error("marketplace must be a real directory");
+if (!check && names.size) await mkdir(packages, { recursive: true });
+const packageInfo = await lstatIfPresent(packages);
+if (packageInfo && (!packageInfo.isDirectory() || packageInfo.isSymbolicLink())) throw new Error("marketplace/packages must be a real directory");
+const existing = packageInfo ? await readdir(packages, { withFileTypes: true }) : [];
 for (const item of existing) {
   if (!item.isFile() || !item.name.endsWith(".ffplugin")) throw new Error(`Unexpected package asset: ${item.name}`);
 }
@@ -32,15 +36,9 @@ for (const plugin of built.plugins) {
   }
 }
 
-const registry = {
-  apiVersion: 2,
-  plugins: built.plugins.map(plugin => ({
-    ...plugin.entry,
-    package: `${base}packages/${encodeURIComponent(plugin.zipName)}`,
-  })),
-};
+const registry = built.registry;
 const registryPath = path.join(root, "registry.json");
-const bytes = Buffer.from(JSON.stringify(registry, null, 2) + "\n");
+const bytes = built.registryBytes;
 if (check) {
   if (!(await readFile(registryPath)).equals(bytes)) throw new Error("Repository registry differs from the built catalog");
 } else {

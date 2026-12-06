@@ -9,8 +9,9 @@ import { newPlugin } from "../scripts/new-plugin.mjs";
 import { json, sourceFixture } from "./build-fixture.mjs";
 import { createTestHost, manifestErrors } from "./plugin-fixture.mjs";
 
-test("scaffold produces a buildable 1.2.0 plugin and an offline tool with safe lifecycle/input handling", async t => {
-  const root = await sourceFixture(t);
+test("scaffold creates the first plugin in a blank repo and exposes the generated tool", async t => {
+  const root = await sourceFixture(t, { empty: true });
+  assert.equal(existsSync(path.join(root, "plugins")), false);
   const id = "dev.firefly.sample-tool";
   const dir = await newPlugin(id, { root });
   assert.deepEqual((await readdir(dir)).sort(), ["LICENSE", "README.md", "catalog.json", "firefly.plugin.json", "index.cjs"]);
@@ -40,11 +41,11 @@ test("scaffold produces a buildable 1.2.0 plugin and an offline tool with safe l
 
 test("scaffold refuses traversal, unsafe ids and existing plugins without overwriting", async t => {
   const root = await sourceFixture(t);
-  const before = await readFile(path.join(root, "plugins/dev.firefly.text-stats/index.cjs"));
+  const before = await readFile(path.join(root, "plugins/dev.example.fixture-a/index.cjs"));
   for (const id of ["../escape", "../plugins/x", "single", "A.b.c", "foo/bar", "a\\b", "dev.firefly.con", "dev.firefly.nul", "dev.firefly.lpt9", "x".repeat(65)]) {
     await assert.rejects(newPlugin(id, { root }), /Invalid plugin id/);
   }
-  await assert.rejects(newPlugin("dev.firefly.text-stats", { root }), /EEXIST/);
-  assert.deepEqual(await readFile(path.join(root, "plugins/dev.firefly.text-stats/index.cjs")), before);
+  await assert.rejects(newPlugin("dev.example.fixture-a", { root }), /EEXIST/);
+  assert.deepEqual(await readFile(path.join(root, "plugins/dev.example.fixture-a/index.cjs")), before);
   assert.equal(existsSync(path.join(root, "escape")), false);
 });

@@ -22,7 +22,7 @@
 - 先跑与改动直接相关的测试。插件行为变更须用 `createTestHost()` 覆盖正常输入、边界、坏入参与停用；涉及权限、窗口、持久化时，加测拒绝授权、关闭重开、失败恢复和已有数据升级。涉及安装或宿主交互时，用目标 Firefly 实机核对市场安装、默认停用、启用、主要功能与停用；没跑实机就如实写明。
 - 修复缺陷时补能复现原问题的回归测试。测试应可单独运行、重复运行，不依赖顺序、真实网络、个人凭据或机器绝对路径；用固定输入和临时目录隔离状态。失败信息要能看出预期和实际行为。
 - 涉及插件或产物时依次运行：`npm ci`、`npm test`、`npm run build`、`npm run build:repository-catalog`、`npm run check`。检查 Windows / Linux 的 PR CI。纯文档变更检查相对链接和 `git diff --check`，不改包、目录或插件版本。
-- 客户端用 [marketplace/registry.json](marketplace/registry.json) 和 [marketplace/packages/](marketplace/packages/) 直装。插件变更提交构建生成的市场目录及新增 `.ffplugin`，根目录 `registry.json` 如被构建更新也随源码提交，保持校验一致。不要手填哈希、覆盖已发布字节或提交 `dist/`。同版本的已发布包不可变；包内文案变化也要递增 SemVer，保留旧包供缓存旧目录的客户端使用。
+- 客户端用 [marketplace/registry.json](marketplace/registry.json) 和 `marketplace/packages/` 直装；空基线中包目录由首份贡献的构建创建。插件变更提交构建生成的市场目录及新增 `.ffplugin`，根目录 `registry.json` 如被构建更新也随源码提交，保持校验一致。不要手填哈希、覆盖已发布字节或提交 `dist/`。同版本的已发布包不可变；包内文案变化也要递增 SemVer，常规变更保留旧包供缓存旧目录的客户端使用；单独退役 PR 若移除包，需要记录受影响的 URL、固定历史版本和回滚方式。
 
 ## 4. 审核、交付与发布
 

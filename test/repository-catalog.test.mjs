@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFile, readdir, unlink, writeFile } from "node:fs/promises";
+import { access, readFile, readdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { json, sourceFixture } from "./build-fixture.mjs";
@@ -49,7 +49,7 @@ test("repository catalog URLs resolve to the emitted packages with matching SHA-
 
 test("repository build preserves an older package without indexing it as current", async t => {
   const { root, registryPath, packages } = await built(t);
-  const legacy = "dev.firefly.text-stats-0.0.1.ffplugin";
+  const legacy = "dev.example.fixture-a-0.0.1.ffplugin";
   const cachePath = path.join(packages, legacy);
   const bytes = Buffer.from("previously published fixture");
   await writeFile(cachePath, bytes);
@@ -84,4 +84,23 @@ test("check rejects a stale repository registry without rewriting it", async t =
   await writeFile(registryPath, stale);
   expectRejected(root, ["--check"], /repository registry differs/i);
   assert.equal(await readFile(registryPath, "utf8"), stale);
+});
+
+test("blank checkout validates an empty market without creating package directories, then accepts the first plugin", async t => {
+  const root = await sourceFixture(t, { empty: true });
+  const registryPath = path.join(root, "marketplace", "registry.json");
+  const packages = path.join(root, "marketplace", "packages");
+  run(root);
+  assert.deepEqual(await json(registryPath), { apiVersion: 2, plugins: [] });
+  await assert.rejects(access(packages), { code: "ENOENT" });
+  run(root, "--check");
+  await assert.rejects(access(path.join(root, "plugins")), { code: "ENOENT" });
+  await assert.rejects(access(packages), { code: "ENOENT" });
+  execFileSync(process.execPath, [path.join("scripts", "new-plugin.mjs"), "dev.example.first"], { cwd: root });
+  run(root);
+  const [first, ...rest] = (await json(registryPath)).plugins;
+  assert.equal(first.id, "dev.example.first");
+  assert.equal(rest.length, 0);
+  assert.equal(first.sha256, sha256(await readFile(path.join(packages, packageName(first)))));
+  run(root, "--check");
 });
