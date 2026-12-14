@@ -1,14 +1,18 @@
-## 插件 / Plugin
+## 目的 / Purpose
 
-- ID 与版本 / id and version:
-- 新插件还是新版本 / new plugin or new version:
-- 做什么 / what it does:
+- 插件 ID、版本（文档可填不适用） / Plugin ID and version (N/A for docs):
+- 目标宿主、SDK、用户入口 / Target host, SDK, and user entry:
+- 新能力、已有替代、非目标 / New capability, existing alternatives, and non-goals:
+- 权限与数据范围、来源及许可 / Permissions, data boundaries, upstream provenance and license:
 
 ## 自查 / Checklist
 
-- [ ] `manifest.json` 中 `defaultEnabled` 为 `false`，版本号符合 SemVer / disabled by default, valid SemVer
-- [ ] 默认离线：不联网、不读写文件、不执行命令；如需要，已在 README 和 `catalog.json` 中说明理由 / offline by default, or the need is declared and justified
-- [ ] 没有混淆或压缩过的代码，没有下载并执行的远程代码 / no obfuscated or minified code, no remote code
-- [ ] 带 `LICENSE`，第三方来源已在 LICENSE 和 README 中注明 / license included, third-party sources credited
-- [ ] 已发布版本的文件没有改动；任何改动都提升了版本号 / published versions untouched, changes bump the version
-- [ ] 已运行 `npm test` 和 `npm run build`，并提交了更新后的 `registry.json` / tests pass, registry regenerated
+- [ ] 目标为 `marketplace-v2`；清单、入口、权限和工具注册一致 / correct target and matching manifest, entry point, permissions and tools
+- [ ] 已跑关联测试、构建、目录与包校验，或注明不适用 / relevant tests, build, catalog and packages verified or marked N/A
+- [ ] 包内变更已升版本，不覆盖既有包字节 / package changes bump the version; existing bytes unchanged
+- [ ] 记录真实宿主安装、授权、启用、停用和未验证项 / real-host results and unverified steps recorded
+
+## 验证与回滚 / Evidence and rollback
+
+- 命令、结果、未验证项 / Commands, results, and unverified steps:
+- 安装兼容性、数据影响及回滚 / Install compatibility, data impact and rollback:
