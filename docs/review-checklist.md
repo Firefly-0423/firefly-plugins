@@ -1,6 +1,6 @@
 # Marketplace v2 测试与审核清单
 
-适用分支：`marketplace-v2`。提交者用来选验证项，维护者用来判断是否能合。投稿步骤见 [CONTRIBUTING.md](../CONTRIBUTING.md)，工作与交付规则见 [AGENTS.md](../AGENTS.md)。
+适用分支：`main`。提交者用来选验证项，维护者用来判断是否能合。投稿步骤见 [CONTRIBUTING.md](../CONTRIBUTING.md)，工作与交付规则见 [AGENTS.md](../AGENTS.md)。
 
 ## 按改动选择测试
 

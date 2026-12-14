@@ -1,6 +1,6 @@
 # 投稿与审核 / Contributing
 
-本文只适用于 `marketplace-v2`。旧 `main` 与 GitHub Release 发布线不在本分支范围。仓库级开发纪律见 [AGENTS.md](AGENTS.md)，测试与审核门槛见 [v2 测试与审核清单](docs/review-checklist.md)。
+本文适用于 `main` 分支的 v2 插件市场。旧 v1 历史已归档至 `legacy-v1-main` 标签，GitHub Release 旧发布线不在当前范围。仓库级开发纪律见 [AGENTS.md](AGENTS.md)，测试与审核门槛见 [v2 测试与审核清单](docs/review-checklist.md)。
 
 ## 1. 先做接入设计
 
@@ -19,11 +19,11 @@
 
 ## 2. 实现、验证、提交
 
-1. 从最新 `marketplace-v2` 新建工作分支。用 Node.js 24 和 `npm ci`，以 `npm run new-plugin <id>` 生成骨架。ID 为 6–64 字符的反向域名，已发布 ID 不复用、不随意改名。
+1. 从最新 `main` 新建工作分支。用 Node.js 24 和 `npm ci`，以 `npm run new-plugin <id>` 生成骨架。ID 为 6–64 字符的反向域名，已发布 ID 不复用、不随意改名。
 2. 用 `activate(ctx)` / `deactivate(reason)` 注册并释放资源；插件私有数据使用 `ctx.dataDir`。在 `firefly.plugin.json` 声明 `schemaVersion: 1`、匹配 SDK、`native: false`、真实工具风险与最小权限；不填旧版 `defaultEnabled` 或 `safe`。附 `README.md`、`LICENSE`、`catalog.json`（1–20 条可用能力）。
 3. 默认离线，不读写用户文件、不执行命令。窗口消息验证输入；禁用时释放窗口、监听器与定时器。附加资源通过 `package-files.json` 声明，最多 128 个、每项最多 2 MiB，仅普通 UTF-8 文件。拒绝原生二进制、混淆、运行时下载执行、链接及异常路径。
 4. 用 `createTestHost()` 覆盖正常／坏入参／边界；涉及授权、窗口或数据时覆盖拒绝、停用、失败恢复和升级。依次运行 `npm test`、`npm run build`、`npm run build:repository-catalog`、`npm run check`。纯文档至少核对链接和 `git diff --check`。
-5. 提交生成的 v2 市场索引和新 `.ffplugin`（如有），不手改哈希、不覆盖旧包，不运行旧 Release 工作流。准备好后提正式 PR 到 `marketplace-v2`。Windows／Linux CI 之外，涉及宿主的改动要真机核对安装、默认停用、启用、主要流程与停用；未跑的项目单独写明。包内变更须提升 SemVer。
+5. 提交生成的 v2 市场索引和新 `.ffplugin`（如有），不手改哈希、不覆盖旧包，不运行旧 Release 工作流。准备好后提正式 PR 到 `main`。Windows／Linux CI 之外，涉及宿主的改动要真机核对安装、默认停用、启用、主要流程与停用；未跑的项目单独写明。包内变更须提升 SemVer。
 
 ## 3. 外部参考候选，不是收录承诺
 
@@ -43,7 +43,7 @@
 
 ## Contributing (English)
 
-- Open a focused PR against `marketplace-v2`, never legacy `main`. Explain what callable capability disappears when the plugin is disabled, what already exists, the target host/SDK, inputs and outcomes, minimal permissions, data lifetime, and acceptance criteria.
+- Open a focused PR against `main` (legacy v1 is archived at tag `legacy-v1-main`). Explain what callable capability disappears when the plugin is disabled, what already exists, the target host/SDK, inputs and outcomes, minimal permissions, data lifetime, and acceptance criteria.
 - On Node.js 24, run `npm ci` and scaffold with `npm run new-plugin <id>`. Match the 1.2 SDK, declare real risks, use `native: false`, release resources on deactivation and keep private data in `ctx.dataDir`. Do not assume capabilities absent from the target host.
 - Include manifest, capability catalog, README and license. Cite pinned upstream files and verify their licenses before copying anything. Prefer original implementations.
 - Run tests, build, rebuild the repository catalog and run `npm run check`. Separate CI from real-host installation, permission, update and lifecycle results. Keep released bytes immutable. V2 uses the repository index and packages, not GitHub Releases.

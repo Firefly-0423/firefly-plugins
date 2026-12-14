@@ -10,7 +10,7 @@
 
 ## 开始贡献
 
-使用 Node.js 24，新建工作分支并向 `marketplace-v2` 提 PR：
+使用 Node.js 24，新建工作分支并向 `main` 提 PR：
 
 ```bash
 npm ci
@@ -31,4 +31,4 @@ npm run check
 
 This contribution guide starts with the v2 marketplace in [Firefly 1.2.0](https://github.com/Firefly-0423/Firefly-Agent/releases/tag/v1.2.0) and uses Plugin SDK 1.2.0. The [v2 catalog](marketplace/registry.json) starts empty. This branch retains specifications, scaffolding, validation and reproducible packaging.
 
-Read the [contribution guide](CONTRIBUTING.md) and [repository rules](AGENTS.md), use Node.js 24, and target `marketplace-v2` with a focused PR.
+Read the [contribution guide](CONTRIBUTING.md) and [repository rules](AGENTS.md), use Node.js 24, and target `main` with a focused PR.

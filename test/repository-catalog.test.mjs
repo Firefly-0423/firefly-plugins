@@ -6,7 +6,7 @@ import path from "node:path";
 import test from "node:test";
 import { json, sourceFixture } from "./build-fixture.mjs";
 
-const origin = "https://raw.githubusercontent.com/Firefly-0423/firefly-plugins/marketplace-v2/marketplace/";
+const origin = "https://raw.githubusercontent.com/Firefly-0423/firefly-plugins/main/marketplace/";
 const script = path.join("scripts", "build-repository-catalog.mjs");
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 const packageName = entry => `${entry.id}-${entry.version}.ffplugin`;

@@ -10,7 +10,7 @@ const JSZip = require("jszip");
 
 export const REPO_ROOT = fileURLToPath(new URL("../", import.meta.url));
 export const REPOSITORY = "Firefly-0423/firefly-plugins";
-export const MARKETPLACE_BASE = `https://raw.githubusercontent.com/${REPOSITORY}/marketplace-v2/marketplace/`;
+export const MARKETPLACE_BASE = `https://raw.githubusercontent.com/${REPOSITORY}/main/marketplace/`;
 export const REGISTRY_URL = `${MARKETPLACE_BASE}registry.json`;
 export const PACKAGE_PREFIX = `${MARKETPLACE_BASE}packages/`;
 export const PACKAGE_BASE_FILES = ["LICENSE", "README.md", "firefly.plugin.json"];
