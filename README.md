@@ -1,8 +1,8 @@
 <p align="center"><b>简体中文</b> · <a href="#english">English</a></p>
 
-# Firefly 插件市场 v2
+# Firefly 插件市场
 
-这是 [Firefly](https://github.com/Firefly-0423/Firefly-Agent) 的插件贡献基线。本 README 从 Firefly 1.2.0 的 v2 插件市场写起，采用 Plugin SDK 1.2.0。当前没有上架插件；仓库保留规范、清单校验、脚手架和可复现的打包流程。
+这是 [Firefly](https://github.com/Firefly-0423/Firefly-Agent) 的插件贡献基线。本 README 从 Firefly 1.2.0 的插件市场写起，采用 Plugin SDK 1.2.0。当前没有上架插件；仓库保留规范、清单校验、脚手架和可复现的打包流程。
 
 - [贡献与接入指南](CONTRIBUTING.md)：选题、最小权限、来源及验收。
 - [仓库施工规范](AGENTS.md)：分支、实现、测试与发布纪律。
@@ -27,8 +27,8 @@ npm run check
 
 <a id="english"></a>
 
-# Firefly plugin marketplace v2
+# Firefly plugin marketplace
 
-This contribution guide starts with the v2 marketplace in [Firefly 1.2.0](https://github.com/Firefly-0423/Firefly-Agent/releases/tag/v1.2.0) and uses Plugin SDK 1.2.0. The [v2 catalog](marketplace/registry.json) starts empty. This branch retains specifications, scaffolding, validation and reproducible packaging.
+This contribution guide starts with the marketplace in [Firefly 1.2.0](https://github.com/Firefly-0423/Firefly-Agent/releases/tag/v1.2.0) and uses Plugin SDK 1.2.0. The [v2 catalog](marketplace/registry.json) starts empty. This branch retains specifications, scaffolding, validation and reproducible packaging.
 
 Read the [contribution guide](CONTRIBUTING.md) and [repository rules](AGENTS.md), use Node.js 24, and target `main` with a focused PR.
