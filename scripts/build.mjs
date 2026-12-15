@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { lstat, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { scanPackageStaticGuardrails } from "./static-guardrail.mjs";
 
 const require = createRequire(import.meta.url);
 const Ajv = require("ajv");
@@ -204,6 +205,11 @@ async function readPlugin(root, id, validate, contract) {
     const lower = String(name).toLowerCase();
     if (extraLower.has(lower)) throw new Error(`Duplicate asset in package-files.json: ${id}/${name}`);
     extraLower.add(lower);
+  }
+
+  const guardrailErrors = await scanPackageStaticGuardrails(dir, [...files.keys()], manifest);
+  if (guardrailErrors.length > 0) {
+    throw new Error(`Static guardrail failed for ${id}: ${guardrailErrors.map((e) => e.message).join("; ")}`);
   }
 
   return { manifest, capabilities, files };

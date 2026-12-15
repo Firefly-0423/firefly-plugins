@@ -11,7 +11,8 @@
   "packageManager": "npm@11.17.0",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "node scripts/build.mjs --check && node scripts/build-repository-catalog.mjs --check && node scripts/verify-vendor-sdk.mjs",
+    "check": "node scripts/static-guardrail.mjs --check && node scripts/build.mjs --check && node scripts/build-repository-catalog.mjs --check && node scripts/verify-vendor-sdk.mjs",
+    "check:guardrail": "node scripts/static-guardrail.mjs --check",
     "build:repository-catalog": "node scripts/build-repository-catalog.mjs",
     "check:vendor": "node scripts/verify-vendor-sdk.mjs",
     "test": "node --test",
