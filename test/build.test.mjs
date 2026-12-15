@@ -194,6 +194,20 @@ test("manifest/schema/native/legacy failures and malformed capabilities fail bef
   assert.equal(existsSync(path.join(root, "registry.json")), false);
 });
 
+test("schema allows notifications permission and keeps schemaVersion 1 top-level keys frozen", async t => {
+  const root = await sourceFixture(t);
+  const file = path.join(root, "plugins/dev.example.fixture-a/firefly.plugin.json");
+  const manifest = await json(file);
+  manifest.permissions = ["notifications"];
+  await writeFile(file, JSON.stringify(manifest));
+  const result = await buildMarketplace({ root });
+  const entry = result.registry.plugins.find((p) => p.id === "dev.example.fixture-a");
+  assert.deepEqual(entry.permissions, ["notifications"]);
+
+  await writeFile(file, JSON.stringify({ ...manifest, unknownTopLevelField: "nope" }));
+  await assert.rejects(buildMarketplace({ root }), /Invalid dev.example.fixture-a manifest/);
+});
+
 test("missing required files and mismatched directory ids are rejected", async t => {
   const root = await sourceFixture(t);
   const license = path.join(root, "plugins/dev.example.fixture-b/LICENSE");
