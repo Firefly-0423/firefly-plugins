@@ -8,6 +8,7 @@
  * runtime interception and OS sandbox verification.
  */
 import { lstat, readFile, readdir } from "node:fs/promises";
+import { readPackageAssets, regularFile } from "./package-assets.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -449,23 +450,6 @@ export async function scanPackageStaticGuardrails(root, files, manifest) {
   return errors;
 }
 
-async function collectJsFiles(dir, prefix = "") {
-  const entries = await readdir(dir, { withFileTypes: true });
-  const collected = [];
-  for (const entry of entries) {
-    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
-    const full = path.join(dir, entry.name);
-    const info = await lstat(full);
-    if (info.isSymbolicLink()) continue;
-    if (info.isDirectory()) {
-      collected.push(...(await collectJsFiles(full, rel)));
-    } else if (info.isFile() && SCANNABLE_JS_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) {
-      collected.push(rel);
-    }
-  }
-  return collected.sort();
-}
-
 async function lstatIfPresent(file) {
   try {
     return await lstat(file);
@@ -490,15 +474,9 @@ export async function checkPluginsGuardrail({ root = REPO_ROOT } = {}) {
   const violations = [];
   for (const id of pluginIds) {
     const pluginDir = path.join(pluginsDir, id);
-    let manifest = { native: false };
-    try {
-      const raw = await readFile(path.join(pluginDir, "firefly.plugin.json"), "utf8");
-      manifest = JSON.parse(raw);
-    } catch (error) {
-      if (error?.code !== "ENOENT") throw error;
-    }
-    const jsFiles = await collectJsFiles(pluginDir);
-    const errors = await scanPackageStaticGuardrails(pluginDir, jsFiles, manifest);
+    const manifest = JSON.parse(await regularFile(path.join(pluginDir, "firefly.plugin.json")));
+    const assets = await readPackageAssets(pluginDir, id, manifest);
+    const errors = await scanPackageStaticGuardrails(pluginDir, assets.keys(), manifest);
     for (const err of errors) {
       violations.push({ id, ...err });
     }

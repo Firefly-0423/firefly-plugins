@@ -95,3 +95,15 @@ test("npm run check executes static-guardrail and blocks forbidden imports", asy
   assert.notEqual(npmRun.status, 0, "npm run check should fail when guardrail detects forbidden import");
   assert.match(npmRun.stderr, /Static guardrail check failed/);
 });
+
+test("standalone guardrail scans a development script only when packaged", async t => {
+  const root = await sourceFixture(t);
+  const dir = path.join(root, "plugins", FIXTURE_PLUGIN_IDS[0]);
+  await writeFile(path.join(dir, "plugin.test.mjs"), 'import "node:fs/promises";\n');
+  await prepareMarketplace({ root });
+  await checkPluginsGuardrail({ root });
+
+  await writeFile(path.join(dir, "package-files.json"), JSON.stringify({ files: ["plugin.test.mjs"] }));
+  await assert.rejects(checkPluginsGuardrail({ root }), /plugin\.test\.mjs/);
+  await assert.rejects(prepareMarketplace({ root }), /plugin\.test\.mjs/);
+});

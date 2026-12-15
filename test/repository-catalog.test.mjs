@@ -105,9 +105,6 @@ test("blank checkout validates an empty market without creating package director
   run(root, "--check");
 });
 
-test("committed marketplace/registry.json is empty and passes repository catalog check", async () => {
-  const repoRoot = path.resolve(import.meta.dirname, "..");
-  const committed = await json(path.join(repoRoot, "marketplace", "registry.json"));
-  assert.deepEqual(committed, { apiVersion: 2, plugins: [] });
-  run(repoRoot, "--check");
+test("committed marketplace matches the repository build", () => {
+  run(path.resolve(import.meta.dirname, ".."), "--check");
 });
