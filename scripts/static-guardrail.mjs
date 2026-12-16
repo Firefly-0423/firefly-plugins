@@ -89,8 +89,21 @@ function isIdentPart(ch) {
   return isIdentStart(ch) || (ch >= "0" && ch <= "9");
 }
 
+const CONTROL_HEADERS = new Set(["if", "while", "for", "with"]);
+
+function startsControlHeader(tokens) {
+  const prev = tokens.at(-1);
+  if (prev?.kind !== "id") return false;
+  const keywordIndex = tokens.length - (prev.value === "await" ? 2 : 1);
+  const keyword = tokens[keywordIndex];
+  if (keyword?.kind !== "id" || !CONTROL_HEADERS.has(keyword.value)) return false;
+  if (prev.value === "await" && keyword.value !== "for") return false;
+  const before = tokens[keywordIndex - 1];
+  return !isMemberAccess(before) && !(before?.kind === "punct" && before.value === "#");
+}
+
 function canStartRegex(prev) {
-  if (!prev) return true;
+  if (!prev || prev.closesControlHeader) return true;
   if (prev.kind === "id") return REGEX_PRECEDING_KEYWORDS.has(prev.value);
   if (prev.kind === "punct") {
     return prev.value !== ")" && prev.value !== "]" && prev.value !== "}" && prev.value !== "++" && prev.value !== "--";
@@ -104,6 +117,7 @@ function tokenizeJs(source) {
   let i = 0;
   let line = 1;
   const templateBraceStack = [];
+  const controlHeaderStack = [];
   let braceDepth = 0;
 
   while (i < len) {
@@ -276,6 +290,15 @@ function tokenizeJs(source) {
       i++;
       while (i < len && (isIdentPart(source[i]) || source[i] === ".")) i++;
       tokens.push({ kind: "number", value: source.slice(start, i), line });
+      continue;
+    }
+
+    // Only a control header's matching ')' starts a statement, unlike a call or grouping.
+    if (ch === "(") {
+      controlHeaderStack.push(startsControlHeader(tokens));
+    } else if (ch === ")") {
+      tokens.push({ kind: "punct", value: ch, line, closesControlHeader: controlHeaderStack.pop() });
+      i++;
       continue;
     }
 

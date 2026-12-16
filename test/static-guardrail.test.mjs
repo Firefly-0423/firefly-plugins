@@ -107,3 +107,31 @@ test("standalone guardrail scans a development script only when packaged", async
   await assert.rejects(checkPluginsGuardrail({ root }), /plugin\.test\.mjs/);
   await assert.rejects(prepareMarketplace({ root }), /plugin\.test\.mjs/);
 });
+
+test("CLI and build accept regex statements after control headers", async t => {
+  const root = await sourceFixture(t);
+  const entry = path.join(root, "plugins", FIXTURE_PLUGIN_IDS[0], "index.cjs");
+  await writeFile(entry, [
+    '"#"',
+    "if (text) /process.binding/.test(text);",
+    "if (ok(nested(text))) /* comment */ /process.binding/.test(text);",
+    "while (next()) /process.binding/.test(text);",
+    "for (const text of lines) /process.binding/.test(text);",
+    "async function scan() { for await (const text of lines) /process.binding/.test(text); }",
+    "with (scope) /process.binding/.test(text);",
+  ].join("\n"));
+
+  const cli = spawnSync(process.execPath, [path.join(root, "scripts/static-guardrail.mjs"), "--check"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  assert.equal(cli.status, 0, cli.stderr);
+  await prepareMarketplace({ root });
+});
+
+test("division after grouping or a call still scans the right operand", () => {
+  for (const lhs of ["(n)", "size()", "obj.if(n)", "obj?.while(n)", "obj.for(n)"]) {
+    const errors = scanSourceForGuardrailViolations(`${lhs} / process.binding.length;`, "index.mjs");
+    assert.deepEqual(errors.map(error => error.code), ["guardrail_forbidden_api"], lhs);
+  }
+});
