@@ -135,3 +135,34 @@ test("division after grouping or a call still scans the right operand", () => {
     assert.deepEqual(errors.map(error => error.code), ["guardrail_forbidden_api"], lhs);
   }
 });
+
+test("CLI and build accept a read of a known local data object's process field", async t => {
+  const root = await sourceFixture(t);
+  const entry = path.join(root, "plugins", FIXTURE_PLUGIN_IDS[0], "index.cjs");
+  await writeFile(entry, [
+    "const data = { process: { binding: 42 } };",
+    "const settings = { 'process': { 'binding': 'ready' } };",
+    "module.exports = [data.process.binding, settings?.process['binding']];",
+  ].join("\n"));
+
+  const cli = spawnSync(process.execPath, [path.join(root, "scripts/static-guardrail.mjs"), "--check"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  assert.equal(cli.status, 0, cli.stderr);
+  await prepareMarketplace({ root });
+});
+
+test("process guardrail keeps checking global access and receivers of unknown origin", () => {
+  for (const code of [
+    "process.binding;",
+    "globalThis.process.binding;",
+    "global?.process['binding'];",
+    "getViewModel().process.binding;",
+    "const data = { process: { binding: 42 } }; function show(data) { return data.process.binding; }",
+    "const data = { process: { binding: 42 } }; updateViewModel(data); data.process.binding;",
+  ]) {
+    const errors = scanSourceForGuardrailViolations(code, "index.mjs");
+    assert.deepEqual(errors.map(error => error.code), ["guardrail_forbidden_api"], code);
+  }
+});

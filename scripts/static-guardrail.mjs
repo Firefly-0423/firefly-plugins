@@ -184,8 +184,10 @@ function tokenizeJs(source) {
       const startLine = line;
       i++;
       let value = "";
+      let escaped = false;
       while (i < len && source[i] !== quote) {
         if (source[i] === "\\") {
+          escaped = true;
           if (source[i + 1] === "\n") line++;
           value += source[i + 1] ?? "";
           i += 2;
@@ -195,8 +197,9 @@ function tokenizeJs(source) {
         value += source[i];
         i++;
       }
-      if (source[i] === quote) i++;
-      tokens.push({ kind: "string", value, line: startLine });
+      const closed = source[i] === quote;
+      if (closed) i++;
+      tokens.push({ kind: "string", value, line: startLine, plainQuoted: closed && !escaped });
       continue;
     }
 
@@ -325,11 +328,79 @@ function isMemberAccess(prev) {
   return prev?.kind === "punct" && (prev.value === "." || prev.value === "?.");
 }
 
+function isPunctuation(token, value) {
+  return token?.kind === "punct" && token.value === value;
+}
+
+function isLiteralPropertyKey(token) {
+  return token?.kind === "id" || token?.plainQuoted === true;
+}
+
+function isPrimitiveLiteral(token) {
+  return token?.kind === "number"
+    || token?.kind === "string"
+    || (token?.kind === "id" && ["true", "false", "null"].includes(token.value));
+}
+
+/**
+ * Recognize a narrow, statically local record shape. Unknown receivers, aliases,
+ * additional references, and dynamic scopes still follow the normal guardrail.
+ */
+function knownLocalProcessData(tokens) {
+  const records = new Map();
+  const references = new Map();
+  let depth = 0;
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    // The tokenizer cannot prove identifier identity for escapes or non-ASCII tokens.
+    const uncertainIdentifier = token.kind === "punct" && (token.value === "\\" || token.value.charCodeAt(0) > 0x7f);
+    if (token.kind === "template_head" || uncertainIdentifier
+      || (token.kind === "id" && ["with", "eval"].includes(token.value))) return new Map();
+    if (token.kind === "punct") {
+      if (["{", "[", "("].includes(token.value)) depth++;
+      if (["}", "]", ")"].includes(token.value)) depth--;
+    }
+    if (token.kind !== "id") continue;
+    references.set(token.value, (references.get(token.value) ?? 0) + 1);
+    if (depth !== 0 || token.value !== "const" || (i !== 0 && !isPunctuation(tokens[i - 1], ";"))) continue;
+    const [name, equals, outer, processKey, colon, inner, dataKey, dataColon, value, innerEnd, outerEnd, end] =
+      tokens.slice(i + 1, i + 13);
+    if (name?.kind === "id" && !["process", "global", "globalThis"].includes(name.value)
+      && isPunctuation(equals, "=") && isPunctuation(outer, "{")
+      && isLiteralPropertyKey(processKey) && processKey.value === "process"
+      && isPunctuation(colon, ":") && isPunctuation(inner, "{")
+      && isLiteralPropertyKey(dataKey) && FORBIDDEN_PROCESS_APIS.has(dataKey.value)
+      && isPunctuation(dataColon, ":") && isPrimitiveLiteral(value)
+      && isPunctuation(innerEnd, "}") && isPunctuation(outerEnd, "}") && isPunctuation(end, ";")) {
+      records.set(name.value, { after: i + 12, key: dataKey.value });
+    }
+  }
+  for (const name of records.keys()) {
+    if (references.get(name) !== 2) records.delete(name);
+  }
+  return records;
+}
+
+function isKnownProcessDataAccess(tokens, i, records) {
+  const receiver = tokens[i - 2];
+  const before = tokens[i - 3];
+  if (!isMemberAccess(tokens[i - 1]) || receiver?.kind !== "id"
+    || isMemberAccess(before) || isPunctuation(before, "#")) return false;
+  const record = records.get(receiver.value);
+  if (!record || record.after >= i - 2) return false;
+  const next = tokens[i + 1];
+  const key = tokens[i + 2];
+  return (isMemberAccess(next) && key?.kind === "id" && key.value === record.key)
+    || (isPunctuation(next, "[") && key?.plainQuoted === true && key.value === record.key
+      && isPunctuation(tokens[i + 3], "]"));
+}
+
 /**
  * Scans a single JS/ESM/CJS source string for forbidden static imports and low-level process APIs.
  */
 export function scanSourceForGuardrailViolations(source, relativeFile) {
   const tokens = tokenizeJs(source);
+  const knownProcessData = knownLocalProcessData(tokens);
   const errors = [];
 
   const pushImportError = (specifier, line, via) => {
@@ -426,7 +497,7 @@ export function scanSourceForGuardrailViolations(source, relativeFile) {
     }
 
     // process.dlopen / process.binding / process._linkedBinding / process.getBuiltinModule(...)
-    if (tok.kind === "id" && tok.value === "process") {
+    if (tok.kind === "id" && tok.value === "process" && !isKnownProcessDataAccess(tokens, i, knownProcessData)) {
       if (next?.kind === "punct" && (next.value === "." || next.value === "?.") && next2?.kind === "id") {
         if (FORBIDDEN_PROCESS_APIS.has(next2.value)) {
           pushApiError(`process.${next2.value}`, tok.line);
