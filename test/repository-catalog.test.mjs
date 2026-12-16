@@ -104,3 +104,7 @@ test("blank checkout validates an empty market without creating package director
   assert.equal(first.sha256, sha256(await readFile(path.join(packages, packageName(first)))));
   run(root, "--check");
 });
+
+test("committed marketplace matches the repository build", () => {
+  run(path.resolve(import.meta.dirname, ".."), "--check");
+});
