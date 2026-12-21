@@ -1,0 +1,13 @@
+{
+  "provenance": "legacy-v1-main@2dbdd573dc58b9212250b2b6537ddfd1a209aee8",
+  "cases": [
+    {"plugin": "study-cards", "source": "plugins/study-cards/index.cjs", "tools": [
+      {"name":"create","effect":"write"},{"name":"new","effect":"read"},{"name":"due","effect":"read"},
+      {"name":"review","effect":"write"},{"name":"update","effect":"write"},{"name":"delete","effect":"write"},
+      {"name":"list","effect":"read"},{"name":"lookup","effect":"read"},{"name":"collect","effect":"write"}
+    ], "legacyReadAliases":{"list":"all","new":"new","due":"due"}},
+    {"plugin":"drawai","source":"plugins/drawai/index.cjs + runtime/tool-contract.cjs", "tools":[
+      {"name":"read","effect":"read"},{"name":"apply","effect":"write"}
+    ],"legacyReadAliases":{}, "semanticFields":{"id":"elementId","ids":"elementIds"}}
+  ]
+}

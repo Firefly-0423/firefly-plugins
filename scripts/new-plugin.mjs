@@ -37,6 +37,11 @@ export async function newPlugin(id, { root = REPO_ROOT } = {}) {
 
 const TOOL_NAME = "trim";
 let registration;
+function invalid(cause) {
+  return { status: "not_executed", reason: JSON.stringify({
+    code: "ERR_INVALID_ARGUMENT", cause, example: { name: TOOL_NAME, arguments: { text: "example" } }
+  }) };
+}
 
 module.exports = {
   activate(ctx) {
@@ -58,10 +63,10 @@ module.exports = {
           return { status: "not_executed", reason: "已取消" };
         }
         if (!args || typeof args.text !== "string") {
-          return { status: "not_executed", reason: "text must be a string" };
+          return invalid("text must be a string");
         }
         if (args.text.length > 10000) {
-          return { status: "not_executed", reason: "text must be at most 10000 characters" };
+          return invalid("text must be at most 10000 characters");
         }
         return { status: "succeeded", output: { text: args.text.trim() } };
       },
