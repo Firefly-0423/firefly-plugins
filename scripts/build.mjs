@@ -71,7 +71,7 @@ export async function readContract(root = REPO_ROOT) {
   return { ...contract, semver: new RegExp(contract.semverPattern), idRegex: new RegExp(contract.idPattern) };
 }
 
-async function readPlugin(root, id, validate, contract) {
+async function readPlugin(root, id, validate, contract, manifestTarget) {
   const dir = path.join(root, "plugins", id);
   await scanDirectoryForNativeOrLinks(dir, id);
 
@@ -119,9 +119,16 @@ async function readPlugin(root, id, validate, contract) {
     throw new Error(`Invalid ${id} catalog.json: expected only capabilities, 1 to 20 nonempty lines of at most 500 characters`);
   }
 
+  // Hints are not compatibility policy. Only this one optional field is removed;
+  // sdk and all security-relevant fields are never rewritten.
+  let wire = manifestText;
+  if (manifestTarget === "legacy" && Object.hasOwn(manifest, "recommendedSkills")) {
+    const { recommendedSkills: _hints, ...legacy } = manifest;
+    wire = JSON.stringify(legacy, null, 2) + "\n";
+  }
   const files = new Map();
   for (const name of PACKAGE_BASE_FILES) {
-    const text = name === "firefly.plugin.json" ? manifestText : lf(await regularFile(path.join(dir, name)));
+    const text = name === "firefly.plugin.json" ? wire : lf(await regularFile(path.join(dir, name)));
     if (!text.trim()) throw new Error(`Empty required package file: ${id}/${name}`);
     files.set(name, Buffer.from(text, "utf8"));
   }
@@ -158,7 +165,8 @@ export async function lstatIfPresent(file) {
 }
 
 /** Validate and rebuild entirely in memory. Does not load or execute plugin entries. */
-export async function prepareMarketplace({ root = REPO_ROOT } = {}) {
+export async function prepareMarketplace({ root = REPO_ROOT, manifestTarget = "legacy" } = {}) {
+  if (!["legacy", "modern"].includes(manifestTarget)) throw new Error("Unknown manifest target");
   const pluginsDir = path.join(root, "plugins");
   // Git does not track empty directories. A fresh, empty marketplace therefore
   // has no plugins/ path; still reject actual files and links at that location.
@@ -173,7 +181,7 @@ export async function prepareMarketplace({ root = REPO_ROOT } = {}) {
   const plugins = [];
 
   for (const id of orderedIds) {
-    const { manifest, capabilities, files } = await readPlugin(root, id, validate, contract);
+    const { manifest, capabilities, files } = await readPlugin(root, id, validate, contract, manifestTarget);
     const tag = `${id}-${manifest.version}`;
     const zipName = `${tag}.ffplugin`;
     const zipBytes = await packPlugin(files);
