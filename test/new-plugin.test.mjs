@@ -25,6 +25,14 @@ test("scaffold creates the first plugin in a blank repo and exposes the generate
   const sandbox = { module: { exports: {} } };
   vm.runInNewContext(await readFile(path.join(dir, "index.cjs"), "utf8"), sandbox, { timeout: 1000 });
   const plugin = sandbox.module.exports;
+  let handler;
+  const local={tools:{register(spec){handler=spec;return {dispose(){}};}}};
+  plugin.activate(local);
+  const invalid=await handler.execute({text:34});
+  const repair=JSON.parse(invalid.reason);
+  assert.ok(repair.cause);assert.deepEqual(repair.example,{name:"trim",arguments:{text:"example"}});
+  assert.equal((await handler.execute(repair.example.arguments)).status,"succeeded");
+  plugin.deactivate();
   const host = createTestHost({ manifest, mode: "work", level: "full" });
   await host.activate(plugin);
   const ok = await host.callTool("trim", { text: " \t世界 😀 \n" });
